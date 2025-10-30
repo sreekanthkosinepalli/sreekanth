@@ -1,0 +1,81 @@
+import re
+
+class ResumeParserV2:
+    def init(self, text):   # ✅ Add text parameter here
+        self.text = text
+        self.data = {
+            'Name': [],
+            'Email': [],
+            'Phone': [],
+            'Skills': [],
+            'Education': [],
+            'Experience': []
+        }
+
+    def extract_name(self):
+        name_pattern = re.compile(r'Name\s*:\s*(.*)')
+        name = name_pattern.findall(self.text)
+        if name:
+            self.data['Name'].append(name[0])
+
+    def extract_email(self):
+        email_pattern = re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b')
+        emails = email_pattern.findall(self.text)
+        if emails:
+            self.data['Email'].append(emails[0])
+
+    def extract_phone(self):
+        phone_pattern = re.compile(r'\+?\d[\d\s-]{8,}\d')
+        phones = phone_pattern.findall(self.text)
+        if phones:
+            self.data['Phone'].append(phones[0])
+
+    def extract_skills(self):
+        skills = ['Python', 'Java', 'C++', 'Machine Learning', 'Communication']
+        found_skills = [skill for skill in skills if skill.lower() in self.text.lower()]
+        self.data['Skills'].extend(found_skills)
+
+    def extract_education(self):
+        edu_pattern = re.compile(r'(Bachelor|Master|B\.Sc|M\.Sc|B\.Tech|M\.Tech|Diploma).*')
+        education = edu_pattern.findall(self.text)
+        if education:
+            self.data['Education'].extend(education)
+
+    def extract_experience(self):
+        exp_pattern = re.compile(r'(Experience|Worked at|Company).*')
+        experience = exp_pattern.findall(self.text)
+        if experience:
+            self.data['Experience'].extend(experience)
+
+    def parse(self):
+        self.extract_name()
+        self.extract_email()
+        self.extract_phone()
+        self.extract_skills()
+        self.extract_education()
+        self.extract_experience()
+        return self.data
+if _name_ == "_main_":
+    sample_resume = """
+    Name: K Sreekanth
+    Email: Ksreekanth123@gmail.com
+    Phone: +123 456 7890
+    Skills: Python, Java, Machine Learning, Communication
+    Education: Bachelor of Science in Computer Science, Presidency University
+    Experience: Software engineer at Amazon Corp
+    """
+
+    # Create instance without calling _init_ (handles if _init_ is misnamed)
+    parser = ResumeParserV2._new_(ResumeParserV2)
+    parser.text = sample_resume
+    parser.data = {
+        'Name': [],
+        'Email': [],
+        'Phone': [],
+        'Skills': [],
+        'Education': [],
+        'Experience': []
+    }
+
+    result = parser.parse()
+    print(result)
